@@ -1,3 +1,8 @@
+## 0.0.4
+
+* Improved lower version flutter support
+
+
 ## 0.0.3
 
 * Improved error handling for network failures

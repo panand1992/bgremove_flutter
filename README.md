@@ -16,7 +16,7 @@ Add this to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  bgremove_flutter: ^0.0.3
+  bgremove_flutter: ^0.0.4
   image_picker: ^1.0.7  # For image selection in examples
 ```
 
