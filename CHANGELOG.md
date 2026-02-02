@@ -1,8 +1,10 @@
+## 0.0.3
+
+* Improved error handling for network failures
+
 ## 0.0.2
 
 * Fixed memory leak in WebView cleanup
-* Improved error handling for network failures
-* Updated rembg-webgpu to latest version
 * Performance improvements for large images
 
 ## 0.0.1

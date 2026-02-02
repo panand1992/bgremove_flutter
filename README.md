@@ -1,4 +1,4 @@
-# RemBG Flutter Plugin
+# BG Remove Flutter Plugin
 
 A Flutter plugin that brings powerful AI-powered background removal to your mobile apps. Remove backgrounds from images with WebGPU acceleration for lightning-fast processing.
 
@@ -16,7 +16,7 @@ Add this to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  rembg_flutter: ^0.0.2
+  bgremove_flutter: ^0.0.3
   image_picker: ^1.0.7  # For image selection in examples
 ```
 
@@ -40,13 +40,13 @@ Add photo library usage description to `ios/Runner/Info.plist`:
 ## Quick Start
 
 ```dart
-import 'package:rembg_flutter/rembg_flutter.dart';
+import 'package:bgremove_flutter/bgremove_flutter.dart';
 
 // Initialize the plugin (call once at app start)
-await RembgFlutter.initialize();
+await BgremoveFlutter.initialize();
 
 // Remove background from image
-final result = await RembgFlutter.removeBackground(
+final result = await BgremoveFlutter.removeBackground(
   imageData: yourImageBytes,
   outputFormat: 'png',
 );
@@ -61,17 +61,17 @@ File('output.png').writeAsBytesSync(result.imageData);
 
 ```dart
 import 'dart:io';
-import 'package:rembg_flutter/rembg_flutter.dart';
+import 'package:bgremove_flutter/bgremove_flutter.dart';
 
 Future<void> removeBackground() async {
   // Initialize
-  await RembgFlutter.initialize();
+  await BgremoveFlutter.initialize();
   
   // Load image
   final imageBytes = File('input.jpg').readAsBytesSync();
   
   // Process
-  final result = await RembgFlutter.removeBackground(
+  final result = await BgremoveFlutter.removeBackground(
     imageData: imageBytes,
     outputFormat: 'png',
   );
@@ -84,7 +84,7 @@ Future<void> removeBackground() async {
 ### With Progress Tracking
 
 ```dart
-final result = await RembgFlutter.removeBackground(
+final result = await BgremoveFlutter.removeBackground(
   imageData: imageBytes,
   onProgress: (phase, progress) {
     print('$phase: ${progress.toStringAsFixed(1)}%');
@@ -96,18 +96,18 @@ final result = await RembgFlutter.removeBackground(
 ### Check Device Capabilities
 
 ```dart
-final caps = await RembgFlutter.getCapabilities();
+final caps = await BgremoveFlutter.getCapabilities();
 print('Backend: ${caps.device}'); // 'webgpu' or 'wasm'
 print('Precision: ${caps.dtype}'); // 'fp16', 'fp32', etc.
 
-final isWebGpuAvailable = await RembgFlutter.isWebGpuSupported();
+final isWebGpuAvailable = await BgremoveFlutter.isWebGpuSupported();
 print('WebGPU supported: $isWebGpuAvailable');
 ```
 
 ### Process from File Path
 
 ```dart
-final result = await RembgFlutter.removeBackgroundFromFile(
+final result = await BgremoveFlutter.removeBackgroundFromFile(
   filePath: '/path/to/image.jpg',
   outputFormat: 'webp',
 );
@@ -115,20 +115,20 @@ final result = await RembgFlutter.removeBackgroundFromFile(
 
 ## API Reference
 
-### RembgFlutter
+### BgremoveFlutter
 
 #### `initialize()`
 Initialize the plugin. Must be called before using other methods.
 
 ```dart
-await RembgFlutter.initialize();
+await BgremoveFlutter.initialize();
 ```
 
 #### `removeBackground()`
 Remove background from image data.
 
 ```dart
-Future<RemBgResult> removeBackground({
+Future<BgRemoveResult> removeBackground({
   required Uint8List imageData,
   String outputFormat = 'png',
   ProgressCallback? onProgress,
@@ -140,13 +140,13 @@ Future<RemBgResult> removeBackground({
 - `outputFormat`: Output format ('png' or 'webp')
 - `onProgress`: Optional callback for progress updates
 
-**Returns:** `RemBgResult` with processed image data
+**Returns:** `BgRemoveResult` with processed image data
 
 #### `removeBackgroundFromFile()`
 Remove background from image file.
 
 ```dart
-Future<RemBgResult> removeBackgroundFromFile({
+Future<BgRemoveResult> removeBackgroundFromFile({
   required String filePath,
   String outputFormat = 'png',
   ProgressCallback? onProgress,
@@ -157,7 +157,7 @@ Future<RemBgResult> removeBackgroundFromFile({
 Get device processing capabilities.
 
 ```dart
-Future<RemBgCapabilities> getCapabilities()
+Future<BgRemoveCapabilities> getCapabilities()
 ```
 
 **Returns:** Device and precision information
@@ -171,17 +171,17 @@ Future<bool> isWebGpuSupported()
 
 ### Classes
 
-#### `RemBgResult`
+#### `BgRemoveResult`
 ```dart
-class RemBgResult {
+class BgRemoveResult {
   final Uint8List imageData;
   final String format;
 }
 ```
 
-#### `RemBgCapabilities`
+#### `BgRemoveCapabilities`
 ```dart
-class RemBgCapabilities {
+class BgRemoveCapabilities {
   final String device;  // 'webgpu' or 'wasm'
   final String dtype;   // 'fp16', 'fp32', etc.
 }

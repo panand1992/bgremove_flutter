@@ -7,7 +7,7 @@ Pod::Spec.new do |s|
   s.version          = '0.0.1'
   s.summary          = 'AI-powered background removal for Flutter'
   s.description      = <<-DESC
-A Flutter plugin for removing backgrounds from images using rembg-webgpu.
+A Flutter plugin for removing backgrounds from images.
                        DESC
   s.homepage         = 'https://github.com/panand1992/bgremove_flutter'
   s.license          = { :file => '../LICENSE' }
