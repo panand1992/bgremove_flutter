@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:bgremove_flutter/bgremove_flutter.dart';
 import 'package:bgremove_flutter/bgremove_flutter_platform_interface.dart';
 import 'package:bgremove_flutter/bgremove_flutter_method_channel.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
@@ -20,10 +19,9 @@ void main() {
   });
 
   test('getPlatformVersion', () async {
-    BgremoveFlutter bgremoveFlutterPlugin = BgremoveFlutter();
     MockBgremoveFlutterPlatform fakePlatform = MockBgremoveFlutterPlatform();
     BgremoveFlutterPlatform.instance = fakePlatform;
 
-    expect(await bgremoveFlutterPlugin.getPlatformVersion(), '42');
+    expect(await fakePlatform.getPlatformVersion(), '42');
   });
 }

@@ -14,11 +14,20 @@ import 'package:bgremove_flutter/bgremove_flutter.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('getPlatformVersion test', (WidgetTester tester) async {
-    final BgremoveFlutter plugin = BgremoveFlutter();
-    final String? version = await plugin.getPlatformVersion();
-    // The version string depends on the host platform running the test, so
-    // just assert that some non-empty string is returned.
-    expect(version?.isNotEmpty, true);
+  testWidgets('initialize and get capabilities', (WidgetTester tester) async {
+    await BgRemoveFlutter.initialize();
+    final caps = await BgRemoveFlutter.getCapabilities();
+    
+    // Verify that we get valid capabilities
+    expect(caps.device, isNotEmpty);
+    expect(caps.dtype, isNotEmpty);
+  });
+
+  testWidgets('check WebGPU support', (WidgetTester tester) async {
+    await BgRemoveFlutter.initialize();
+    final isSupported = await BgRemoveFlutter.isWebGpuSupported();
+    
+    // This will be true or false depending on device
+    expect(isSupported, isA<bool>());
   });
 }

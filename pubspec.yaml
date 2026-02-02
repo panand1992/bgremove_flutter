@@ -1,6 +1,6 @@
 name: bgremove_flutter
 description: AI-powered background removal for Flutter apps using rembg-webgpu. Fast, client-side image processing with WebGPU acceleration.
-version: 0.0.1
+version: 0.0.2
 homepage: https://github.com/panand1992/bgremove_flutter
 repository: https://github.com/panand1992/bgremove_flutter
 issue_tracker: https://github.com/panand1992/bgremove_flutter/issues

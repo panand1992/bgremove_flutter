@@ -16,44 +16,51 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  String _platformVersion = 'Unknown';
-  final _bgremoveFlutterPlugin = BgremoveFlutter();
+  String _status = 'Not initialized';
+  bool _webGpuSupported = false;
 
   @override
   void initState() {
     super.initState();
-    initPlatformState();
+    initPlugin();
   }
 
-  // Platform messages are asynchronous, so we initialize in an async method.
-  Future<void> initPlatformState() async {
-    String platformVersion;
-    // Platform messages may fail, so we use a try/catch PlatformException.
-    // We also handle the message potentially returning null.
+  Future<void> initPlugin() async {
     try {
-      platformVersion =
-          await _bgremoveFlutterPlugin.getPlatformVersion() ??
-          'Unknown platform version';
-    } on PlatformException {
-      platformVersion = 'Failed to get platform version.';
+      await BgRemoveFlutter.initialize();
+      final caps = await BgRemoveFlutter.getCapabilities();
+      final webGpuSupported = await BgRemoveFlutter.isWebGpuSupported();
+      
+      if (!mounted) return;
+
+      setState(() {
+        _status = 'Initialized successfully\nDevice: ${caps.device}\nDtype: ${caps.dtype}';
+        _webGpuSupported = webGpuSupported;
+      });
+    } on PlatformException catch (e) {
+      if (!mounted) return;
+      
+      setState(() {
+        _status = 'Failed to initialize: ${e.message}';
+      });
     }
-
-    // If the widget was removed from the tree while the asynchronous platform
-    // message was in flight, we want to discard the reply rather than calling
-    // setState to update our non-existent appearance.
-    if (!mounted) return;
-
-    setState(() {
-      _platformVersion = platformVersion;
-    });
   }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       home: Scaffold(
-        appBar: AppBar(title: const Text('Plugin example app')),
-        body: Center(child: Text('Running on: $_platformVersion\n')),
+        appBar: AppBar(title: const Text('BgRemove Flutter Example')),
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(_status, textAlign: TextAlign.center),
+              const SizedBox(height: 16),
+              Text('WebGPU Supported: $_webGpuSupported'),
+            ],
+          ),
+        ),
       ),
     );
   }

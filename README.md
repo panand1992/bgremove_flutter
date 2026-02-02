@@ -1,12 +1,11 @@
 # RemBG Flutter Plugin
 
-A Flutter plugin that brings powerful AI-powered background removal to your mobile apps using the `rembg-webgpu` library. Remove backgrounds from images with WebGPU acceleration for lightning-fast processing.
+A Flutter plugin that brings powerful AI-powered background removal to your mobile apps. Remove backgrounds from images with WebGPU acceleration for lightning-fast processing.
 
 ## Features
 
 - 🚀 **Fast Processing**: Uses WebGPU when available, falls back to WASM
 - 📱 **Cross-Platform**: Works on Android and iOS
-- 🎯 **High Quality**: Based on rembg.com's production-grade model
 - 📊 **Progress Tracking**: Real-time progress callbacks
 - 💾 **Flexible Output**: Support for PNG and WebP formats
 - 🔧 **Easy Integration**: Simple API with just a few lines of code
@@ -228,10 +227,6 @@ For large images on iOS:
 - Dart SDK: >=3.0.0
 - Android: API 21+ (Android 5.0+)
 - iOS: 12.0+
-
-## Credits
-
-This plugin wraps the excellent [rembg-webgpu](https://github.com/Remove-Background-ai/rembg-webgpu) library by Remove-Background.ai.
 
 ## License
 
