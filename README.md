@@ -16,7 +16,7 @@ Add this to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  rembg_flutter: ^1.0.0
+  rembg_flutter: ^0.0.2
   image_picker: ^1.0.7  # For image selection in examples
 ```
 
