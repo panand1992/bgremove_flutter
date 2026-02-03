@@ -1,6 +1,6 @@
-## 0.0.4
+## 0.0.5
 
-* Improved lower version flutter support
+* Bug fixes for android app
 
 
 ## 0.0.4

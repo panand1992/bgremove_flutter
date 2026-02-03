@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'bgremove_flutter'
-  s.version          = '0.0.1'
+  s.version          = '0.0.5'
   s.summary          = 'AI-powered background removal for Flutter'
   s.description      = <<-DESC
 A Flutter plugin for removing backgrounds from images.
