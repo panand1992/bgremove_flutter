@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 import 'package:flutter/services.dart';
 
 /// Progress callback for background removal
@@ -34,14 +35,55 @@ class BgRemoveFlutter {
   static int _callbackId = 0;
 
   static bool _initialized = false;
+  static bool _initializationInProgress = false;
+  static Completer<void>? _initializationCompleter;
 
   /// Initialize the plugin (must be called before use)
-  static Future<void> initialize() async {
+  /// This will wait up to 10 seconds for the WebView to be ready
+  static Future<void> initialize({Duration timeout = const Duration(seconds: 10)}) async {
     if (_initialized) return;
 
-    _channel.setMethodCallHandler(_handleMethodCall);
-    await _channel.invokeMethod('initialize');
-    _initialized = true;
+    // If initialization is already in progress, wait for it
+    if (_initializationInProgress) {
+      await _initializationCompleter?.future;
+      return;
+    }
+
+    _initializationInProgress = true;
+    _initializationCompleter = Completer<void>();
+
+    try {
+      _channel.setMethodCallHandler(_handleMethodCall);
+      await _channel.invokeMethod('initialize');
+      
+      // Wait for the WebView to be fully ready
+      final startTime = DateTime.now();
+      while (DateTime.now().difference(startTime) < timeout) {
+        try {
+          await getCapabilities();
+          _initialized = true;
+          _initializationCompleter!.complete();
+          return;
+        } on PlatformException catch (e) {
+          if (e.code == 'NOT_READY') {
+            // WebView not ready yet, wait a bit
+            await Future.delayed(const Duration(milliseconds: 500));
+            continue;
+          }
+          rethrow;
+        }
+      }
+      
+      // Timeout - but mark as initialized anyway
+      print('BgRemoveFlutter: Initialization timeout, but proceeding');
+      _initialized = true;
+      _initializationCompleter!.complete();
+    } catch (e) {
+      _initializationCompleter!.completeError(e);
+      rethrow;
+    } finally {
+      _initializationInProgress = false;
+    }
   }
 
   /// Handle method calls from native side
@@ -71,10 +113,12 @@ class BgRemoveFlutter {
   /// [imageData] - Image bytes (JPEG, PNG, WebP)
   /// [outputFormat] - Output format ('png' or 'webp'), defaults to 'png'
   /// [onProgress] - Optional progress callback
+  /// [retries] - Number of retries if WebView not ready (default: 3)
   static Future<BgRemoveResult> removeBackground({
     required Uint8List imageData,
     String outputFormat = 'png',
     ProgressCallback? onProgress,
+    int retries = 3,
   }) async {
     if (!_initialized) await initialize();
 
@@ -84,20 +128,31 @@ class BgRemoveFlutter {
       _progressCallbacks[callbackId] = onProgress;
     }
 
-    try {
-      final result = await _channel.invokeMethod('removeBackground', {
-        'imageData': imageData,
-        'outputFormat': outputFormat,
-        'callbackId': callbackId,
-      });
+    int attempt = 0;
+    while (true) {
+      try {
+        final result = await _channel.invokeMethod('removeBackground', {
+          'imageData': imageData,
+          'outputFormat': outputFormat,
+          'callbackId': callbackId,
+        });
 
-      return BgRemoveResult(
-        imageData: result['imageData'] as Uint8List,
-        format: result['format'] as String,
-      );
-    } finally {
-      if (callbackId != null) {
-        _progressCallbacks.remove(callbackId);
+        return BgRemoveResult(
+          imageData: result['imageData'] as Uint8List,
+          format: result['format'] as String,
+        );
+      } on PlatformException catch (e) {
+        if (e.code == 'NOT_READY' && attempt < retries) {
+          attempt++;
+          print('BgRemoveFlutter: WebView not ready, retrying ($attempt/$retries)...');
+          await Future.delayed(Duration(seconds: attempt)); // Exponential backoff
+          continue;
+        }
+        rethrow;
+      } finally {
+        if (callbackId != null) {
+          _progressCallbacks.remove(callbackId);
+        }
       }
     }
   }
@@ -107,6 +162,7 @@ class BgRemoveFlutter {
     required String filePath,
     String outputFormat = 'png',
     ProgressCallback? onProgress,
+    int retries = 3,
   }) async {
     if (!_initialized) await initialize();
 
@@ -116,20 +172,31 @@ class BgRemoveFlutter {
       _progressCallbacks[callbackId] = onProgress;
     }
 
-    try {
-      final result = await _channel.invokeMethod('removeBackgroundFromFile', {
-        'filePath': filePath,
-        'outputFormat': outputFormat,
-        'callbackId': callbackId,
-      });
+    int attempt = 0;
+    while (true) {
+      try {
+        final result = await _channel.invokeMethod('removeBackgroundFromFile', {
+          'filePath': filePath,
+          'outputFormat': outputFormat,
+          'callbackId': callbackId,
+        });
 
-      return BgRemoveResult(
-        imageData: result['imageData'] as Uint8List,
-        format: result['format'] as String,
-      );
-    } finally {
-      if (callbackId != null) {
-        _progressCallbacks.remove(callbackId);
+        return BgRemoveResult(
+          imageData: result['imageData'] as Uint8List,
+          format: result['format'] as String,
+        );
+      } on PlatformException catch (e) {
+        if (e.code == 'NOT_READY' && attempt < retries) {
+          attempt++;
+          print('BgRemoveFlutter: WebView not ready, retrying ($attempt/$retries)...');
+          await Future.delayed(Duration(seconds: attempt));
+          continue;
+        }
+        rethrow;
+      } finally {
+        if (callbackId != null) {
+          _progressCallbacks.remove(callbackId);
+        }
       }
     }
   }
